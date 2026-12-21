@@ -10,6 +10,8 @@ sends each call's audio to a Whisper server you run, so the GPU or CPU work happ
 
 ## What you need
 
+Trunk Recorder Pro 0.8.0 or newer.
+
 A Whisper server that speaks whisper.cpp's `/inference` API (`whisper-server`). `server/` has a Dockerfile and a
 script that start two of them on one GPU (Vulkan, so Intel Arc and AMD work as well as NVIDIA): a small model
 (full audio window) for most talkgroups and for long calls, and the large-v3-turbo model with a short audio window
@@ -34,7 +36,7 @@ In each system's settings:
 | Setting | Key | What it does |
 |---|---|---|
 | Transcribe this system | `transcribe` | Off by default. |
-| Talkgroups | `talkgroupMode`, … | Every talkgroup, only some, or all but some (the recorder's usual menu). |
+| Talkgroups | `talkgroupMode`, … | Every talkgroup, only these, or all but some (the recorder's usual menu). |
 | Server | `tier` | The server for talkgroups no rule matches. Empty: the first. |
 | Rules | `rules` | Tried in order; the first that matches a call decides. Each has **talkgroups** (numbers, ranges, patterns), **name contains** (words, separated by commas, looked for in the talkgroup's name, description, group and category), and a **server** — or `skip`. A rule with both needs both; one with neither matches everything. |
 | Vocabulary hint | `prompt` | Instead of the plugin's. |
@@ -44,14 +46,16 @@ dispatch to the accurate server, and everything else to the fast one:
 
 ```json
 {
-  "plugins": { "whisper": { "enabled": true, "path": "/opt/trunk-pro/plugins/whisper", "shareDecrypted": true,
-    "settings": { "servers": [
-      { "name": "fast", "url": "http://127.0.0.1:8081/inference" },
-      { "name": "accurate", "url": "http://127.0.0.1:8081/inference", "shortUrl": "http://127.0.0.1:8082/inference", "splitLongCalls": true } ] } } },
-  "systems": [ { "shortName": "pawmco", "plugins": { "whisper": { "transcribe": true, "tier": "fast", "rules": [
+  "configVersion": 1,
+  "plugins": { "whisper": { "path": "/opt/trunk-pro/plugins/whisper", "nextCopyId": 2, "copies": [
+    { "id": 1, "enabled": true, "shareDecrypted": true,
+      "settings": { "servers": [
+        { "name": "fast", "url": "http://127.0.0.1:8081/inference" },
+        { "name": "accurate", "url": "http://127.0.0.1:8081/inference", "shortUrl": "http://127.0.0.1:8082/inference", "splitLongCalls": true } ] } } ] } },
+  "systems": [ { "shortName": "pawmco", "plugins": { "whisper": { "1": { "transcribe": true, "tier": "fast", "rules": [
       { "talkgroups": ["21", "24", "25", "112-113"], "tier": "skip" },
       { "text": "Plano PD, Plano FD", "tier": "accurate" },
-      { "text": "Law Dispatch, Fire Dispatch", "tier": "accurate" } ] } } } ]
+      { "text": "Law Dispatch, Fire Dispatch", "tier": "accurate" } ] } } } } ]
 }
 ```
 

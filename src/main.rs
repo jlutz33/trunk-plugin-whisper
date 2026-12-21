@@ -23,7 +23,7 @@ use std::thread::JoinHandle;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use serde_json::{Value, json};
-use trunk_recorder_plugin::{Attempt, CallRecord, ConcludedCall, Host, Manifest, Outcome, Plugin, Product, Setup, State, Topic};
+use trunk_recorder_plugin::{Attempt, CallRecord, ConcludedCall, Host, Manifest, Outcome, Plugin, Product, Report, Setup, State, Topic};
 
 use config::{Config, Server, SystemConfig};
 use gather::{Entry, Gather, Group};
@@ -732,15 +732,16 @@ impl Plugin for Whisper {
     }
 
     /// Every call the recorder gives the plugin gets one `call.result`: a call left out is reported here, and a call
-    /// taken is reported by the worker that finishes it (with its copies from other systems), or saved at stop and
-    /// reported by the next run.
-    fn call_concluded(&mut self, call: ConcludedCall) {
+    /// taken is reported later, by the worker that finishes it (with its copies from other systems), or saved at stop
+    /// and reported by the next run.
+    fn call_concluded(&mut self, call: ConcludedCall) -> Report {
         match self.shared.server_for(&call) {
             Ok(server) => {
                 self.waiting.note_live([call.path.as_str()]);
-                self.gather.lock().unwrap().add(Entry { arrived: Instant::now(), call, server })
+                self.gather.lock().unwrap().add(Entry { arrived: Instant::now(), call, server });
+                Report::Later
             }
-            Err(why) => self.host.call_result(&call.path, Outcome::Skipped, why, ""),
+            Err(why) => Report::skipped(why),
         }
     }
 
