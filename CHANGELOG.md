@@ -7,7 +7,7 @@ Each version's section is its GitHub release notes.
 - Transcripts are handed to Trunk Recorder Pro, which keeps them with their calls: they show on
   the Listen and Radio pages, the Listen filter searches them, and interfaces and apps get them. The
   `.transcript.json` files are written as before.
-- Needs Trunk Recorder Pro 0.8.0 or newer: built on plugin SDK 0.24 (plugin API 2). An older recorder won't install
+- Needs Trunk Recorder Pro 0.8.0 or newer: built on plugin SDK 0.26.1 (plugin API 2). An older recorder won't install
   or start it.
 - Reports every call it doesn't transcribe as skipped (another system, encrypted, too short, no WAV, a talkgroup
   rule), and each copy of a call two systems recorded, so Trunk Recorder Pro no longer keeps those calls' files as

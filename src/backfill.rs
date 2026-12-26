@@ -131,7 +131,7 @@ pub fn scan(
                 rec.short_name = short_name.clone();
                 out.push(Entry {
                     arrived: Instant::now(),
-                    call: ConcludedCall { path, call: rec, files: CallFiles { json: item.path(), wav, m4a: None }, ..Default::default() },
+                    call: ConcludedCall { path, call: rec, files: CallFiles { json: item.path(), wav, ..Default::default() }, ..Default::default() },
                     server,
                 });
             }
